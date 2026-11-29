@@ -213,4 +213,3 @@ TEST(TDynamicVector, cant_multiply_vectors_with_not_equal_size)
 
     ASSERT_ANY_THROW(v1 * v2);
 }
-

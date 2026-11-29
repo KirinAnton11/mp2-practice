@@ -132,21 +132,21 @@ public:
     }
 
     // скалярные операции
-    TDynamicVector operator+(T val)
+    TDynamicVector operator+(T val) const
     {
         TDynamicVector res(sz);
         for (size_t i = 0; i < sz; i++)
             res.pMem[i] = pMem[i] + val;
         return res;
     }
-    TDynamicVector operator-(T val)
+    TDynamicVector operator-(T val) const
     {
         TDynamicVector res(sz);
         for (size_t i = 0; i < sz; i++)
             res.pMem[i] = pMem[i] - val;
         return res;
     }
-    TDynamicVector operator*(T val)
+    TDynamicVector operator*(T val) const
     {
         TDynamicVector res(sz);
         for (size_t i = 0; i < sz; i++)
@@ -155,7 +155,7 @@ public:
     }
 
     // векторные операции
-    TDynamicVector operator+(const TDynamicVector& v)
+    TDynamicVector operator+(const TDynamicVector& v) const
     {
         if (sz != v.sz)
             throw invalid_argument("Vector sizes must match");
@@ -164,7 +164,7 @@ public:
             res.pMem[i] = pMem[i] + v.pMem[i];
         return res;
     }
-    TDynamicVector operator-(const TDynamicVector& v)
+    TDynamicVector operator-(const TDynamicVector& v) const
     {
         if (sz != v.sz)
             throw invalid_argument("Vector sizes must match");
@@ -173,7 +173,7 @@ public:
             res.pMem[i] = pMem[i] - v.pMem[i];
         return res;
     }
-    T operator*(const TDynamicVector& v)
+    T operator*(const TDynamicVector& v) const
     {
         if (sz != v.sz)
             throw invalid_argument("Vector sizes must match");
@@ -205,7 +205,7 @@ public:
 };
 
 
-// Динамическая матрица - 
+// Динамическая верхнетреугольная матрица - 
 // шаблонная матрица на динамической памяти
 template<typename T>
 class TDynamicMatrix : private TDynamicVector<TDynamicVector<T>>
@@ -218,7 +218,7 @@ public:
         if (sz > MAX_MATRIX_SIZE)
             throw length_error("Matrix size is too large");
         for (size_t i = 0; i < sz; i++)
-            pMem[i] = TDynamicVector<T>(sz);
+            pMem[i] = TDynamicVector<T>(sz - i);
     }
 
     using TDynamicVector<TDynamicVector<T>>::operator[];
@@ -236,7 +236,21 @@ public:
     }
 
     // матрично-скалярные операции
-    TDynamicMatrix operator*(const T& val)
+    TDynamicMatrix operator+(const T& val) const
+    {
+        TDynamicMatrix res(sz);
+        for (size_t i = 0; i < sz; i++)
+            res.pMem[i] = pMem[i] + val;
+        return res;
+    }
+    TDynamicMatrix operator-(const T& val) const
+    {
+        TDynamicMatrix res(sz);
+        for (size_t i = 0; i < sz; i++)
+            res.pMem[i] = pMem[i] - val;
+        return res;
+    }
+    TDynamicMatrix operator*(const T& val) const
     {
         TDynamicMatrix res(sz);
         for (size_t i = 0; i < sz; i++)
@@ -245,18 +259,19 @@ public:
     }
 
     // матрично-векторные операции
-    TDynamicVector<T> operator*(const TDynamicVector<T>& v)
+    TDynamicVector<T> operator*(const TDynamicVector<T>& v) const
     {
         if (sz != v.size())
             throw invalid_argument("Matrix and vector sizes must match");
         TDynamicVector<T> res(sz);
         for (size_t i = 0; i < sz; i++)
-            res[i] = pMem[i] * v;
+            for (size_t j = 0; j < pMem[i].size(); j++)
+                res[i] += pMem[i][j] * v[i + j];
         return res;
     }
 
     // матрично-матричные операции
-    TDynamicMatrix operator+(const TDynamicMatrix& m)
+    TDynamicMatrix operator+(const TDynamicMatrix& m) const
     {
         if (sz != m.sz)
             throw invalid_argument("Matrix sizes must match");
@@ -265,7 +280,7 @@ public:
             res.pMem[i] = pMem[i] + m.pMem[i];
         return res;
     }
-    TDynamicMatrix operator-(const TDynamicMatrix& m)
+    TDynamicMatrix operator-(const TDynamicMatrix& m) const
     {
         if (sz != m.sz)
             throw invalid_argument("Matrix sizes must match");
@@ -274,15 +289,15 @@ public:
             res.pMem[i] = pMem[i] - m.pMem[i];
         return res;
     }
-    TDynamicMatrix operator*(const TDynamicMatrix& m)
+    TDynamicMatrix operator*(const TDynamicMatrix& m) const
     {
         if (sz != m.sz)
             throw invalid_argument("Matrix sizes must match");
         TDynamicMatrix res(sz);
         for (size_t i = 0; i < sz; i++)
-            for (size_t k = 0; k < sz; k++)
-                for (size_t j = 0; j < sz; j++)
-                    res.pMem[i][j] += pMem[i][k] * m.pMem[k][j];
+            for (size_t j = 0; j < pMem[i].size(); j++)
+                for (size_t k = 0; k <= j; k++)
+                    res.pMem[i][j] += pMem[i][k] * m.pMem[i + k][j - k];
         return res;
     }
 
@@ -296,7 +311,11 @@ public:
     friend ostream& operator<<(ostream& ostr, const TDynamicMatrix& m)
     {
         for (size_t i = 0; i < m.sz; i++)
+        {
+            for (size_t j = 0; j < i; j++)
+                ostr << "0 ";
             ostr << m.pMem[i] << '\n';
+        }
         return ostr;
     }
 };
