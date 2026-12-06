@@ -8,7 +8,6 @@
 #define __TDynamicMatrix_H__
 
 #include <iostream>
-#include <cassert>
 #include <stdexcept>
 #include <algorithm>
 
@@ -32,16 +31,17 @@ public:
             throw out_of_range("Vector size should be greater than zero");
         if (sz > MAX_VECTOR_SIZE)
             throw length_error("Vector size is too large");
-        pMem = new T[sz](); // У типа T д.б. конструктор по умолчанию
+        pMem = new T[sz](); 
     }
 
     TDynamicVector(T* arr, size_t s) : sz(s)
     {
-        assert(arr != nullptr && "TDynamicVector ctor requires non-nullptr arg");
         if (sz == 0)
             throw out_of_range("Vector size should be greater than zero");
         if (sz > MAX_VECTOR_SIZE)
             throw length_error("Vector size is too large");
+        if (arr == nullptr)
+            throw invalid_argument("TDynamicVector ctor requires non-nullptr arg");
         pMem = new T[sz];
         std::copy(arr, arr + sz, pMem);
     }
@@ -193,13 +193,13 @@ public:
     friend istream& operator>>(istream& istr, TDynamicVector& v)
     {
         for (size_t i = 0; i < v.sz; i++)
-            istr >> v.pMem[i]; // требуется оператор>> для типа T
+            istr >> v.pMem[i];
         return istr;
     }
     friend ostream& operator<<(ostream& ostr, const TDynamicVector& v)
     {
         for (size_t i = 0; i < v.sz; i++)
-            ostr << v.pMem[i] << ' '; // требуется оператор<< для типа T
+            ostr << v.pMem[i] << ' '; 
         return ostr;
     }
 };

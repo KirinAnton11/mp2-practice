@@ -55,7 +55,7 @@ TEST(TDynamicMatrix, can_get_size)
 TEST(TDynamicMatrix, can_set_and_get_element)
 {
     TDynamicMatrix<int> m(4);
-    m[1][2] = 15; // строка 1, смещение 2 (математический столбец 3)
+    m[1][2] = 15; 
 
     EXPECT_EQ(15, m[1][2]);
 }
@@ -73,7 +73,7 @@ TEST(TDynamicMatrix, throws_when_set_element_with_too_large_index)
     TDynamicMatrix<int> m(3);
 
     ASSERT_ANY_THROW(m.at(3));
-    ASSERT_ANY_THROW(m[1].at(2)); // в строке 1 только 2 элемента (индексы 0 и 1)
+    ASSERT_ANY_THROW(m[1].at(2)); 
 }
 
 TEST(TDynamicMatrix, can_assign_matrix_to_itself)
@@ -219,8 +219,6 @@ TEST(TDynamicMatrix, cant_subtract_matrixes_with_not_equal_size)
 
 TEST(TDynamicMatrix, can_multiply_matrix_by_vector_with_equal_size)
 {
-    // [ 1  2 ]   [ 5 ]   [ 1*5 + 2*6 ]   [ 17 ]
-    // [ 0  3 ] * [ 6 ] = [     3*6   ] = [ 18 ]
     TDynamicMatrix<int> m(2);
     m[0][0] = 1; m[0][1] = 2;
     m[1][0] = 3;
@@ -244,8 +242,6 @@ TEST(TDynamicMatrix, cant_multiply_matrix_by_vector_with_not_equal_size)
 
 TEST(TDynamicMatrix, can_multiply_matrices_with_equal_size)
 {
-    // [ 1  2 ]   [ 4  5 ]   [ 1*4   1*5 + 2*6 ]   [ 4  17 ]
-    // [ 0  3 ] * [ 0  6 ] = [  0        3*6   ] = [ 0  18 ]
     TDynamicMatrix<int> m1(2), m2(2), exp(2);
     m1[0][0] = 1; m1[0][1] = 2;
     m1[1][0] = 3;

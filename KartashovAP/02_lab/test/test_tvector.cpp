@@ -17,6 +17,11 @@ TEST(TDynamicVector, throws_when_create_vector_with_negative_length)
     ASSERT_ANY_THROW(TDynamicVector<int> v(-5));
 }
 
+TEST(TDynamicVector, throws_when_create_vector_from_nullptr)
+{
+    ASSERT_ANY_THROW(TDynamicVector<int> v(nullptr, 5));
+}
+
 TEST(TDynamicVector, can_create_copied_vector)
 {
     TDynamicVector<int> v(10);
