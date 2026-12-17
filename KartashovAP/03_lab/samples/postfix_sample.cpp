@@ -3,32 +3,35 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include <stdexcept>
 #include "stack.h"
 #include "postfix_form.h"
+
+using namespace std;
 
 int main()
 {
     setlocale(LC_ALL, "Russian");
     try
     {
-        std::cout << "Введите арифметическое выражение: ";
-        std::string input;
-        std::getline(std::cin, input);
+        cout << "Введите арифметическое выражение: ";
+        string input;
+        getline(cin, input);
 
         TPostfixExpression expr(input);
 
-        std::vector<std::pair<char, double>> operands;
+        vector<pair<char, double>> operands;
         expr.SetOperandValue(operands);
 
         double result = expr.Calculate(operands);
 
-        std::cout << "\nИнфиксная форма: " << expr.GetInfix() << "\n";
-        std::cout << "Постфиксная форма: " << expr.GetPostfix() << "\n";
-        std::cout << "Результат вычисления: " << result << "\n";
+        cout << "\nИнфиксная форма: " << expr.GetInfix() << "\n";
+        cout << "Постфиксная форма: " << expr.GetPostfix() << "\n";
+        cout << "Результат вычисления: " << result << "\n";
     }
-    catch (const std::exception& e)
+    catch (const exception& e)
     {
-        std::cerr << e.what() << "\n";
+        cerr << e.what() << "\n";
     }
 
     return 0;

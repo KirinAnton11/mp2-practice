@@ -2,6 +2,8 @@
 #include <gtest/gtest.h>
 #include <utility>
 
+using namespace std;
+
 TEST(TStack, can_create_default_stack)
 {
     ASSERT_NO_THROW(TStack<int> s);
@@ -69,23 +71,11 @@ TEST(TStack, can_move_stack)
     s1.push(1);
     s1.push(2);
 
-    TStack<int> s2(std::move(s1));
-    ASSERT_EQ(2, s2.size());
+    TStack<int> s2(move(s1));
+    ASSERT_EQ(2, s2.Top());
+    s2.pop();
+    ASSERT_EQ(1, s2.Top());
     ASSERT_TRUE(s1.isEmpty());
-}
-
-TEST(TStack, can_get_size_empty_stack)
-{
-    TStack<int> s(5);
-    ASSERT_EQ(0, s.size());
-}
-
-TEST(TStack, can_get_size_not_empty_stack)
-{
-    TStack<int> s(5);
-    s.push(1);
-    s.push(2);
-    ASSERT_EQ(2, s.size());
 }
 
 TEST(TStack, can_check_is_empty)
@@ -190,7 +180,7 @@ TEST(TStack, can_assign_stacks_of_equal_size)
     ASSERT_EQ(s1, s2);
 }
 
-TEST(TStack, assign_operator_change_stack_size)
+TEST(TStack, assign_operator_change_stack_content)
 {
     TStack<int> s1(5);
     s1.push(1); s1.push(2); s1.push(3);
@@ -199,7 +189,9 @@ TEST(TStack, assign_operator_change_stack_size)
     s2.push(4);
 
     s1 = s2;
-    ASSERT_EQ(s1.size(), s2.size());
+    ASSERT_EQ(s1.Top(), s2.Top());
+    s1.pop();
+    ASSERT_TRUE(s1.isEmpty());
 }
 
 TEST(TStack, can_assign_stacks_of_different_size)

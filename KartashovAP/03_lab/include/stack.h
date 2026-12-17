@@ -2,6 +2,9 @@
 #include <iostream>
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
+
+using namespace std;
 
 const int MAX_STACK_SIZE = 100000000;
 
@@ -17,7 +20,7 @@ public:
     TStack(size_t size = 1) : memSize(size)
     {
         if (memSize == 0 || memSize > MAX_STACK_SIZE)
-            throw std::out_of_range("Invalid stack size");
+            throw out_of_range("Invalid stack size");
         topInd = -1;
         pMem = new T[memSize]();
     }
@@ -27,7 +30,7 @@ public:
         T* newMem = new T[memSize]();
         try
         {
-            std::copy(st.pMem, st.pMem + memSize, newMem);
+            copy(st.pMem, st.pMem + memSize, newMem);
         }
         catch (...)
         {
@@ -57,7 +60,7 @@ public:
         T* newMem = new T[st.memSize]();
         try
         {
-            std::copy(st.pMem, st.pMem + st.memSize, newMem);
+            copy(st.pMem, st.pMem + st.memSize, newMem);
         }
         catch (...)
         {
@@ -75,9 +78,9 @@ public:
 
     bool operator==(const TStack<T>& st) const
     {
-        if (memSize != st.memSize || size() != st.size())
+        if (memSize != st.memSize || topInd != st.topInd)
             return false;
-        for (size_t i = 0; i < size(); i++)
+        for (int i = 0; i <= topInd; i++)
         {
             if (pMem[i] != st.pMem[i])
                 return false;
@@ -90,28 +93,27 @@ public:
         return !(*this == st);
     }
 
-    size_t size() const { return static_cast<size_t>(topInd + 1); }
     bool isEmpty() const { return topInd == -1; }
     bool isFull() const { return topInd == static_cast<int>(memSize) - 1; }
 
     T Top() const
     {
         if (isEmpty())
-            throw std::out_of_range("Stack is empty");
+            throw out_of_range("Stack is empty");
         return pMem[topInd];
     }
 
     void push(const T& elem)
     {
         if (isFull())
-            throw std::out_of_range("Stack overflow");
+            throw out_of_range("Stack overflow");
         pMem[++topInd] = elem;
     }
 
     void pop()
     {
         if (isEmpty())
-            throw std::out_of_range("Stack underflow");
+            throw out_of_range("Stack underflow");
         topInd--;
     }
 };

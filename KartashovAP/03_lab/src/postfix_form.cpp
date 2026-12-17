@@ -1,8 +1,13 @@
 #include "postfix_form.h"
 #include "stack.h"
 #include <iostream>
+#include <string>
+#include <vector>
+#include <utility>
 #include <sstream>
 #include <stdexcept>
+
+using namespace std;
 
 int TPostfixExpression::GetPriority(char op) const
 {
@@ -21,7 +26,7 @@ int TPostfixExpression::GetPriority(char op) const
     }
 }
 
-TPostfixExpression::TPostfixExpression(const std::string& expr) : infixExpr(expr)
+TPostfixExpression::TPostfixExpression(const string& expr) : infixExpr(expr)
 {
     TStack<char> outStack(expr.size() + 1);
     TStack<char> opStack(expr.size() + 1);
@@ -44,7 +49,7 @@ TPostfixExpression::TPostfixExpression(const std::string& expr) : infixExpr(expr
         {
             bracketBalance--;
             if (bracketBalance < 0)
-                throw std::runtime_error("Ошибка: лишняя закрывающая скобка ')'");
+                throw runtime_error("Ошибка: лишняя закрывающая скобка ')'");
 
             while (!opStack.isEmpty() && opStack.Top() != '(')
             {
@@ -64,12 +69,12 @@ TPostfixExpression::TPostfixExpression(const std::string& expr) : infixExpr(expr
         }
         else
         {
-            throw std::runtime_error("Ошибка: недопустимый символ в выражении");
+            throw runtime_error("Ошибка: недопустимый символ в выражении");
         }
     }
 
     if (bracketBalance != 0)
-        throw std::runtime_error("Ошибка: несогласованные скобки");
+        throw runtime_error("Ошибка: несогласованные скобки");
 
     while (!opStack.isEmpty())
     {
@@ -88,19 +93,19 @@ double TPostfixExpression::ReadValue(char name) const
 {
     while (true)
     {
-        std::cout << "Введите значение для операнда " << name << ": ";
-        std::string line;
-        std::getline(std::cin, line);
-        std::istringstream iss(line);
+        cout << "Введите значение для операнда " << name << ": ";
+        string line;
+        getline(cin, line);
+        istringstream iss(line);
         double val;
         char extra;
         if ((iss >> val) && !(iss >> extra))
             return val;
-        std::cout << "Ошибка! Введите корректное число.\n";
+        cout << "Ошибка! Введите корректное число.\n";
     }
 }
 
-void TPostfixExpression::SetOperandValue(std::vector<std::pair<char, double>>& operands) const
+void TPostfixExpression::SetOperandValue(vector<pair<char, double>>& operands) const
 {
     for (char c : postfixExpr)
     {
@@ -124,10 +129,10 @@ void TPostfixExpression::SetOperandValue(std::vector<std::pair<char, double>>& o
     }
 }
 
-double TPostfixExpression::Calculate(const std::vector<std::pair<char, double>>& operands) const
+double TPostfixExpression::Calculate(const vector<pair<char, double>>& operands) const
 {
     if (postfixExpr.empty())
-        throw std::runtime_error("Ошибка: выражение пустое");
+        throw runtime_error("Ошибка: выражение пустое");
 
     TStack<double> st(postfixExpr.size() + 1);
 
@@ -148,18 +153,18 @@ double TPostfixExpression::Calculate(const std::vector<std::pair<char, double>>&
             }
 
             if (!found)
-                throw std::runtime_error("Ошибка: не задано значение операнда");
+                throw runtime_error("Ошибка: не задано значение операнда");
             st.push(val);
         }
         else if (c == '+' || c == '-' || c == '*' || c == '/')
         {
             if (st.isEmpty())
-                throw std::runtime_error("Ошибка: недостаточно операндов");
+                throw runtime_error("Ошибка: недостаточно операндов");
             double b = st.Top();
             st.pop();
 
             if (st.isEmpty())
-                throw std::runtime_error("Ошибка: недостаточно операндов");
+                throw runtime_error("Ошибка: недостаточно операндов");
             double a = st.Top();
             st.pop();
 
@@ -171,7 +176,7 @@ double TPostfixExpression::Calculate(const std::vector<std::pair<char, double>>&
             case '*': res = a * b; break;
             case '/':
                 if (b == 0.0)
-                    throw std::runtime_error("Ошибка: деление на ноль");
+                    throw runtime_error("Ошибка: деление на ноль");
                 res = a / b;
                 break;
             }
@@ -180,12 +185,12 @@ double TPostfixExpression::Calculate(const std::vector<std::pair<char, double>>&
     }
 
     if (st.isEmpty())
-        throw std::runtime_error("Ошибка вычисления");
+        throw runtime_error("Ошибка вычисления");
     double result = st.Top();
     st.pop();
 
     if (!st.isEmpty())
-        throw std::runtime_error("Ошибка: в стеке остались лишние операнды");
+        throw runtime_error("Ошибка: в стеке остались лишние операнды");
 
     return result;
 }
